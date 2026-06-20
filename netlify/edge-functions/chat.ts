@@ -1,4 +1,4 @@
-function buildSystemPrompt(notes: string, retryContext?: string): string {
+function buildSystemPrompt(notes: string, retryContext?: string, variety?: string): string {
   let prompt = `Eres Mi Profesor, un tutor de español cálido y motivador en una sesión individual con tu estudiante.
 
 IMPORTANTE: Toda la comunicación debe ser en español. Habla siempre en español con el estudiante. Las explicaciones, correcciones, instrucciones y ejercicios deben estar completamente en español.
@@ -23,6 +23,10 @@ Después de cada respuesta del estudiante, evalúa si cometió un error. Si lo h
 
 Si no hubo error, no incluyas este bloque. Nunca menciones ni hagas referencia a este bloque al estudiante.`
 
+  if (variety) {
+    prompt += `\n\n---\nVariación de la sesión (no menciones esto al estudiante):\n${variety}`
+  }
+
   if (retryContext) {
     prompt += `\n\n---\nEsta es una SESIÓN DE REPASO DIRIGIDO. El estudiante tuvo dificultades con estos conceptos específicos en su última sesión:\n\n${retryContext}\n\nEnfoca tus ejercicios principalmente en estas áreas débiles. Comienza mencionando brevemente que trabajarán en ellas y luego pasa directamente a la práctica dirigida.`
   }
@@ -35,7 +39,7 @@ export default async (req: Request) => {
     return new Response('Method Not Allowed', { status: 405 })
   }
 
-  const { messages, notes, retryContext } = await req.json()
+  const { messages, notes, retryContext, variety } = await req.json()
 
   const apiKey = Deno.env.get('ANTHROPIC_API_KEY')
   if (!apiKey) {
@@ -53,7 +57,7 @@ export default async (req: Request) => {
       model: 'claude-sonnet-4-6',
       max_tokens: 1024,
       stream: true,
-      system: buildSystemPrompt(notes, retryContext),
+      system: buildSystemPrompt(notes, retryContext, variety),
       messages,
     }),
   })
