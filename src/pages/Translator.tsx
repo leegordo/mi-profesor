@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
-import { Mic } from 'lucide-react'
+import { Mic, Plus, Check } from 'lucide-react'
 import { type Direction } from '@/lib/vocabulary'
 import { useTranslation, seedTranslation } from '@/lib/useTranslation'
+import { addWordToQuizzes, type AddResult } from '@/lib/savedWords'
 
 // The two language "ends" of the translator. Spanish is Latin American
 // (the reference screenshot's "Español (España)" becomes "Español
@@ -31,6 +32,32 @@ export default function Translator() {
   const { status, result } = useTranslation(text, direction)
   const translated = result?.translation ?? ''
 
+  // "Add to quizzes" — append the looked-up word to the active notes the
+  // session draws its exercises from. Reset (in handleInput / swap) whenever
+  // the lookup changes so the button reflects the current word.
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | AddResult>('idle')
+
+  const canSave =
+    status === 'done' &&
+    text.trim() !== '' &&
+    translated.trim() !== '' &&
+    translated.trim().toLowerCase() !== text.trim().toLowerCase()
+
+  async function handleSave() {
+    if (!canSave || saveState === 'saving') return
+    setSaveState('saving')
+    setSaveState(await addWordToQuizzes(text, translated, direction))
+  }
+
+  const saveLabel: Record<'idle' | 'saving' | AddResult, string> = {
+    idle: 'Agregar a mis sesiones',
+    saving: 'Agregando…',
+    added: 'Agregado a tus sesiones',
+    duplicate: 'Ya está en tus sesiones',
+    error: 'No se pudo agregar — reintentar',
+  }
+  const saveDone = saveState === 'added' || saveState === 'duplicate'
+
   function valueFor(code: LangCode): string {
     return code === activeEnd ? text : translated
   }
@@ -38,11 +65,13 @@ export default function Translator() {
   function handleInput(code: LangCode, value: string) {
     setActiveEnd(code)
     setText(value)
+    setSaveState('idle')
   }
 
   function swap() {
     // Flip the panels and carry the translation across so the result the
     // user was reading becomes the new input — same behavior as iOS.
+    setSaveState('idle')
     setTop(bottom)
     if (text.trim() && translated) {
       // Pre-seed the reverse pair so the swap renders instantly instead of
@@ -100,6 +129,21 @@ export default function Translator() {
             registerRef={(el) => (inputRefs.current[bottom] = el)}
           />
         </div>
+
+        {canSave && (
+          <div className="mt-4 flex justify-center">
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saveState === 'saving' || saveDone}
+              aria-label="Agregar esta palabra a mis sesiones"
+              className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#2bb3ad] shadow-sm transition active:scale-95 disabled:opacity-70"
+            >
+              {saveDone ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+              {saveLabel[saveState]}
+            </button>
+          </div>
+        )}
 
         <p className="mt-4 px-1 text-center text-xs text-[#8e8e93]">
           {status === 'error'
