@@ -48,6 +48,37 @@ function formatTime(seconds: number): string {
   return `${m}:${s.toString().padStart(2, '0')}`
 }
 
+// Exercise types the tutor can draw from. Shuffled per session so the
+// session doesn't open with the same exercise in the same order every time.
+const EXERCISE_TYPES = [
+  'traducciones',
+  'construcción de oraciones',
+  'escenarios de role-play',
+  'ejercicios de gramática',
+  'conversación libre',
+]
+
+function shuffle<T>(arr: T[]): T[] {
+  const copy = [...arr]
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[copy[i], copy[j]] = [copy[j], copy[i]]
+  }
+  return copy
+}
+
+// Build a per-session randomization directive passed to the tutor so each
+// session varies its starting exercise and the order topics are drawn.
+function buildVariety(): string {
+  const order = shuffle(EXERCISE_TYPES)
+  const seed = Math.floor(Math.random() * 1_000_000)
+  return [
+    `Semilla de variación de esta sesión: ${seed}.`,
+    `Para esta sesión, abre con un ejercicio de tipo "${order[0]}" y luego ve alternando los demás tipos en este orden sugerido: ${order.join(' → ')}.`,
+    'Elige temas, vocabulario y patrones de los apuntes en un orden distinto al de sesiones anteriores — no empieces siempre por el primer tema de los apuntes ni sigas su orden literal. Varía qué preguntas primero cada vez.',
+  ].join('\n')
+}
+
 // Detect Web Speech API support
 const hasSpeechRecognition =
   typeof window !== 'undefined' &&
@@ -92,6 +123,7 @@ export default function Session() {
   const isStreamingRef = useRef(false)
   const activeNotesRef = useRef('')
   const messagesRef = useRef<Message[]>([])
+  const varietyRef = useRef('')
 
   useEffect(() => { sessionIdRef.current = sessionId }, [sessionId])
   useEffect(() => { exchangeCountRef.current = exchangeCount }, [exchangeCount])
@@ -265,7 +297,7 @@ export default function Session() {
     const res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: apiMessages, notes, retryContext }),
+      body: JSON.stringify({ messages: apiMessages, notes, retryContext, variety: varietyRef.current }),
     })
 
     if (!res.ok || !res.body) {
@@ -370,6 +402,9 @@ export default function Session() {
     const notes = data.structured_md
     setActiveNotes(notes)
     activeNotesRef.current = notes
+
+    // Fresh randomization for each session so the quiz order varies run-to-run.
+    varietyRef.current = buildVariety()
 
     const { data: sessionData } = await supabase
       .from('sessions')
