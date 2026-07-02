@@ -139,7 +139,7 @@ export default function Notes() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto py-12 px-4 space-y-10">
+    <div className="max-w-3xl mx-auto py-8 sm:py-12 px-4 space-y-10">
 
       {/* Upload section */}
       <div className="space-y-4">
@@ -158,7 +158,7 @@ export default function Notes() {
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
               onClick={() => fileInputRef.current?.click()}
-              className={`border-2 border-dashed rounded-lg p-12 text-center cursor-pointer transition-colors ${
+              className={`border-2 border-dashed rounded-lg p-8 sm:p-12 text-center cursor-pointer transition-colors ${
                 isDragging
                   ? 'border-primary bg-primary/5'
                   : 'border-border hover:border-primary/50 hover:bg-muted/30'
@@ -183,8 +183,8 @@ export default function Notes() {
         ) : (
           <Card>
             <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-base font-medium">{file.name}</CardTitle>
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle className="text-base font-medium truncate min-w-0">{file.name}</CardTitle>
                 <Button
                   variant="ghost"
                   size="sm"

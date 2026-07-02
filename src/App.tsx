@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, NavLink, Navigate, useLocation } from 'react-router-dom'
+import { LogOut } from 'lucide-react'
 import { Separator } from '@/components/ui/separator'
 import { Button } from '@/components/ui/button'
 import { AuthProvider, useAuth } from '@/lib/auth'
@@ -49,17 +50,25 @@ function Nav() {
 
   return (
     <header className="border-b bg-background/95 backdrop-blur-sm sticky top-0 z-10">
-      <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">
-        <NavLink to="/" className="font-bold text-base tracking-tight">
-          Mi Profesor
+      <div className="max-w-2xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
+        <NavLink to="/" className="font-bold text-base tracking-tight shrink-0" aria-label="Mi Profesor">
+          <span className="sm:hidden" aria-hidden="true">🎓</span>
+          <span className="hidden sm:inline">Mi Profesor</span>
         </NavLink>
-        <nav className="flex items-center gap-4 sm:gap-6">
+        <nav className="flex items-center gap-3 sm:gap-6">
           <NavLink to="/session" className={linkClass}>Sesión</NavLink>
           <NavLink to="/translate" className={linkClass}>Traducir</NavLink>
           <NavLink to="/notes" className={linkClass}>Apuntes</NavLink>
           <NavLink to="/progress" className={linkClass}>Progreso</NavLink>
-          <Button variant="ghost" size="sm" onClick={signOut} className="text-muted-foreground">
-            Cerrar sesión
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={signOut}
+            className="text-muted-foreground px-2 sm:px-3"
+            aria-label="Cerrar sesión"
+          >
+            <LogOut className="w-4 h-4 sm:hidden" />
+            <span className="hidden sm:inline">Cerrar sesión</span>
           </Button>
         </nav>
       </div>

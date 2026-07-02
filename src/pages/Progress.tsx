@@ -140,23 +140,23 @@ export default function Progress() {
       <h1 className="text-2xl font-bold">Progreso</h1>
 
       {/* Summary stats */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
         <Card>
-          <CardContent className="pt-6">
-            <p className="text-3xl font-bold">{totalSessions}</p>
-            <p className="text-sm text-muted-foreground mt-1">sesiones</p>
+          <CardContent className="pt-6 px-3 sm:px-6">
+            <p className="text-2xl sm:text-3xl font-bold">{totalSessions}</p>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1">sesiones</p>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="pt-6">
-            <p className="text-3xl font-bold">{totalMistakes}</p>
-            <p className="text-sm text-muted-foreground mt-1">errores totales</p>
+          <CardContent className="pt-6 px-3 sm:px-6">
+            <p className="text-2xl sm:text-3xl font-bold">{totalMistakes}</p>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1">errores totales</p>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="pt-6">
-            <p className="text-3xl font-bold">{avgMistakes}</p>
-            <p className="text-sm text-muted-foreground mt-1">promedio por sesión</p>
+          <CardContent className="pt-6 px-3 sm:px-6">
+            <p className="text-2xl sm:text-3xl font-bold">{avgMistakes}</p>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1">promedio por sesión</p>
           </CardContent>
         </Card>
       </div>

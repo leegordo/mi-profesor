@@ -570,7 +570,7 @@ export default function Session() {
   const micDisabled = isStreaming || isSpeaking
 
   return (
-    <div className="flex flex-col h-[calc(100vh-57px)]">
+    <div className="flex flex-col h-[calc(100dvh-57px)]">
       {/* Header */}
       <div className="border-b px-4 py-2 flex items-center justify-between shrink-0">
         <span className="text-sm text-muted-foreground">Mi Profesor</span>
@@ -673,13 +673,10 @@ export default function Session() {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             disabled={isStreaming}
-            placeholder={
-              voiceMode
-                ? 'O escribe tu respuesta…'
-                : 'Escribe tu respuesta… (Enter para enviar, Shift+Enter para nueva línea)'
-            }
+            placeholder={voiceMode ? 'O escribe tu respuesta…' : 'Escribe tu respuesta…'}
             rows={1}
-            className="flex-1 resize-none rounded-lg border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50 min-h-[40px] max-h-32"
+            enterKeyHint="send"
+            className="flex-1 min-w-0 resize-none rounded-lg border bg-background px-3 py-2 text-base sm:text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50 min-h-[40px] max-h-32"
           />
           <Button onClick={handleSend} disabled={isStreaming || !input.trim()} size="sm">
             Enviar

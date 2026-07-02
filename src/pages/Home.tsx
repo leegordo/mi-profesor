@@ -31,7 +31,7 @@ export default function Home() {
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid sm:grid-cols-2 gap-4">
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Apuntes</CardTitle>
